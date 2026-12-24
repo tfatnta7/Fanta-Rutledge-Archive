@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fanta &amp; Rutledge Family Archive</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --fanta: #2563eb;
+      --fanta-soft: #eff6ff;
+      --rutledge: #059669;
+      --rutledge-soft: #ecfdf5;
+      --accent: #334155;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand h1 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+    .brand p { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select, textarea {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      font-size: 0.85rem;
+    }
+    button { cursor: pointer; font-weight: 500; }
+    button:hover { background: var(--surface-alt); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button.active { outline: 2px solid var(--accent); background: var(--surface-alt); }
+    .status-bar {
+      padding: 8px 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .tree-wrap {
+      padding: 24px;
+      overflow: auto;
+      min-height: 70vh;
+    }
+    .generation {
+      display: flex;
+      gap: 24px;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+    .era {
+      width: 135px;
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      padding-top: 10px;
+      border-top: 2px solid var(--border);
+    }
+    .nodes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      flex: 1;
+    }
+    .card {
+      width: 220px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .card[data-line="Fanta"] { border-left-color: var(--fanta); background: var(--fanta-soft); }
+    .card[data-line="Rutledge"] { border-left-color: var(--rutledge); background: var(--rutledge-soft); }
+    .card:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); }
+    .card-top { display: flex; gap: 10px; align-items: center; }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      object-fit: cover;
+      background: #e2e8f0;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+    .name { font-weight: 600; font-size: 0.9rem; }
+    .dates { font-size: 0.75rem; color: var(--muted); }
+    .badge {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: #fcd34d; }
+    dialog {
+      width: min(560px, 94vw);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    }
+    .dlg-body { padding: 18px; display: grid; gap: 10px; }
+    .dlg-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label { display: grid; gap: 4px; font-size: 0.8rem; color: var(--muted); }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    footer {
+      padding: 16px 20px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      text-align: center;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Fanta &amp; Rutledge Family Archive</h1>
+      <p>Collaborative lineage workspace • Individual profiles &amp; shared notes</p>
+    </div>
+    <div class="controls">
+      <button class="active" data-filter="ALL">All</button>
+      <button data-filter="Fanta">Fanta Line</button>
+      <button data-filter="Rutledge">Rutledge Line</button>
+      <input id="searchInput" type="search" placeholder="Search name or note..." />
+      <button id="addPersonBtn" class="primary">+ Add Person</button>
+      <button id="exportBtn">Export JSON</button>
+      <label style="display:inline-flex;align-items:center;margin:0;cursor:pointer;">
+        <span style="padding:6px 10px;border:1px solid var(--border);border-radius:8px;background:#fff;color:var(--text);">Import JSON</span>
+        <input id="importInput" type="file" accept="application/json" class="hidden" />
+      </label>
+      <button id="syncBtn">Sync Config</button>
+      <button id="shareBtn">Share Info</button>
+    </div>
+  </header>
+
+  <div class="status-bar">
+    <span id="modeStatus">Mode: Local browser storage (connect Firebase in Sync Config for live multi-user sync)</span>
+    <span id="roomStatus">Room: default-archive</span>
+  </div>
+
+  <main class="tree-wrap" id="treeContainer"></main>
+
+  <footer>Maintained collaboratively by family contributors. Unverified links remain explicitly marked.</footer>
+
+  <dialog id="personDialog">
+    <form method="dialog" id="personForm">
+      <div class="dlg-head">
+        <strong id="personDialogTitle">Edit Profile</strong>
+        <button type="button" id="closePersonDialog">✕</button>
+      </div>
+      <div class="dlg-body">
+        <input type="hidden" id="pId" />
+        <label>Full Name <input id="pName" required /></label>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label>Line
+            <select id="pLine">
+              <option value="Fanta">Fanta</option>
+              <option value="Rutledge">Rutledge</option>
+              <option value="Shared">Shared / Allied</option>
+            </select>
+          </label>
+          <label>Era / Generation <input id="pEra" placeholder="e.g. c. 1940s" /></label>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label>Lifespan <input id="pDates" placeholder="e.g. 1946–2016" /></label>
+          <label>Badge / Service <input id="pBadge" placeholder="e.g. U.S. Army • CPD" /></label>
+        </div>
+        <label>Photo URL or Data URI <input id="pPhoto" placeholder="https://... or upload below" /></label>
+        <label>Upload Portrait (compressed locally) <input id="pPhotoFile" type="file" accept="image/*" /></label>
+        <label>Notes &amp; Bio <textarea id="pNotes" rows="4"></textarea></label>
+        <div class="row">
+          <button type="button" id="deletePersonBtn" style="margin-right:auto;color:#b91c1c;">Remove</button>
+          <button type="button" id="cancelPersonBtn">Cancel</button>
+          <button type="submit" class="primary">Save Changes</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="infoDialog">
+    <div class="dlg-head">
+      <strong id="infoTitle">Archive Info</strong>
+      <button type="button" id="closeInfoDialog">✕</button>
+    </div>
+    <div class="dlg-body" id="infoBody"></div>
+  </dialog>
+
+  <script type="module">
+    const STORAGE_KEY = "fanta_rutledge_archive_v1";
+    const SYNC_KEY = "fanta_rutledge_firebase_cfg_v1";
+
+    const DEFAULT_PEOPLE = [
+      { id: "vit-fanta", name: "Vít Fanta", line: "Fanta", era: "c. 1620s", dates: "c. 1620–1671", badge: "South Bohemia", notes: "Early documented Bohemian line in Ponědraž." },
+      { id: "martin-fanta", name: "Martin Fanta", line: "Fanta", era: "c. 1670s", dates: "1670–1749", badge: "Leština", notes: "Bohemian agrarian lineage." },
+      { id: "frank-fanta", name: "Frank Fanta", line: "Fanta", era: "c. 1810s–1820s", dates: "c. 1813–1878", badge: "Cleveland, OH", notes: "Immigrated from Bohemia; foundry and community roots." },
+      { id: "joseph-v-fanta", name: "Joseph V. Fanta", line: "Fanta", era: "c. 1840s", dates: "1849–1937", badge: "Carpenter / Foundry", notes: "Married Antonie 'Antonett' Kovarik." },
+      { id: "wayne-fanta", name: "Dr. Wayne Irwin Fanta", line: "Fanta", era: "c. 1940s", dates: "1933–2017", badge: "Ph.D. Chemist", notes: "Organic chemist, researcher, and patent holder." },
+      { id: "gail-baldwin", name: "Gail Constance Baldwin", line: "Fanta", era: "c. 1940s", dates: "1939–2014", badge: "Family Anchor", notes: "Spouse of Dr. Wayne Irwin Fanta." },
+      { id: "keith-fanta", name: "Keith Fanta", line: "Fanta", era: "c. 1960s–1970s", dates: "", badge: "Fanta Line", notes: "Individual profile card." },
+      { id: "thomas-rutledge", name: "Thomas Rutledge", line: "Rutledge", era: "c. 1770s", dates: "1770–1860", badge: "Frontier", notes: "Early Kentucky homesteading generation." },
+      { id: "john-r-rutledge", name: "John R. Rutledge", line: "Rutledge", era: "c. 1840s", dates: "1842–1879", badge: "Garrard Co., KY", notes: "Married Sarah M. Asher." },
+      { id: "william-a-rutledge", name: "William Arthur Rutledge", line: "Rutledge", era: "c. 1900s", dates: "1900–1968", badge: "Police Officer", notes: "Law enforcement service; married Alma Roberta Black." },
+      { id: "charles-sr", name: "Charles H. Rutledge, Sr.", line: "Rutledge", era: "c. 1920s–1930s", dates: "1923–2009", badge: "Police Officer", notes: "Law enforcement service in Southwest Ohio." },
+      { id: "charles-jr", name: "Charles H. Rutledge, Jr.", line: "Rutledge", era: "c. 1940s", dates: "1946–2016", badge: "U.S. Army • CPD", notes: "U.S. Army veteran and Cincinnati Police Officer." },
+      { id: "sherry-swanson", name: "Sherry Swanson", line: "Rutledge", era: "c. 1940s", dates: "", badge: "Rutledge Line", notes: "Individual profile card." },
+      { id: "kelly-rutledge", name: "Kelly Jo Rutledge", line: "Rutledge", era: "c. 1960s–1970s", dates: "", badge: "Rutledge Line", notes: "Individual profile card." },
+      { id: "tanner-fanta", name: "Tanner Keith Fanta", line: "Shared", era: "c. 1990s", dates: "b. 1996", badge: "Individual Card", notes: "Individual profile card." },
+      { id: "kylee-lewis", name: "Kylee Jane Lewis", line: "Shared", era: "c. 1990s", dates: "", badge: "Individual Card", notes: "Individual profile card." },
+      { id: "taylor-rains", name: "Taylor Rains", line: "Shared", era: "c. 1990s", dates: "", badge: "Individual Card", notes: "Individual profile card." }
+    ];
+
+    let state = {
+      filter: "ALL",
+      search: "",
+      people: loadPeople()
+    };
+
+    function loadPeople() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return structuredClone(DEFAULT_PEOPLE);
+    }
+
+    function savePeople() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.people));
+    }
+
+    function initials(name = "") {
+      return name.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join("") || "?";
+    }
+
+    function render() {
+      const container = document.getElementById("treeContainer");
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.people.filter(p => {
+        const lineOk = state.filter === "ALL" || p.line === state.filter || p.line === "Shared";
+        const textOk = !q || `${p.name} ${p.badge} ${p.notes} ${p.era}`.toLowerCase().includes(q);
+        return lineOk && textOk;
+      });
+
+      const eras = [...new Set(filtered.map(p => p.era || "Unspecified"))];
+      container.innerHTML = eras.map(era => {
+        const group = filtered.filter(p => (p.era || "Unspecified") === era);
+        return `
+          <section class="generation">
+            <div class="era">${escapeHtml(era)}</div>
+            <div class="nodes">
+              ${group.map(p => `
+                <article class="card" data-id="${escapeHtml(p.id)}" data-line="${escapeHtml(p.line)}">
+                  <div class="card-top">
+                    ${p.photo
+                      ? `<img class="avatar" src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" />`
+                      : `<div class="avatar">${escapeHtml(initials(p.name))}</div>`}
+                    <div>
+                      <div class="name">${escapeHtml(p.name)}</div>
+                      <div class="dates">${escapeHtml(p.dates || "Dates pending")}</div>
+                    </div>
+                  </div>
+                  ${p.badge ? `<span class="badge">${escapeHtml(p.badge)}</span>` : ""}
+                </article>
+              `).join("")}
+            </div>
+          </section>
+        `;
+      }).join("") || "<p>No matching profiles.</p>";
+
+      container.querySelectorAll(".card").forEach(el => {
+        el.addEventListener("click", () => openPersonModal(el.dataset.id));
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    const personDialog = document.getElementById("personDialog");
+    const personForm = document.getElementById("personForm");
+
+    function openPersonModal(id) {
+      const p = state.people.find(x => x.id === id) || { id: "", line: "Fanta", era: "c. 1990s" };
+      document.getElementById("personDialogTitle").textContent = id ? "Edit Profile" : "Add Person";
+      document.getElementById("pId").value = p.id;
+      document.getElementById("pName").value = p.name || "";
+      document.getElementById("pLine").value = p.line || "Fanta";
+      document.getElementById("pEra").value = p.era || "";
+      document.getElementById("pDates").value = p.dates || "";
+      document.getElementById("pBadge").value = p.badge || "";
+      document.getElementById("pPhoto").value = p.photo || "";
+      document.getElementById("pNotes").value = p.notes || "";
+      document.getElementById("deletePersonBtn").classList.toggle("hidden", !id);
+      personDialog.showModal();
+    }
+
+    document.getElementById("pPhotoFile").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      const max = 480;
+      const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+      canvas.width = Math.round(bitmap.width * scale);
+      canvas.height = Math.round(bitmap.height * scale);
+      canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      document.getElementById("pPhoto").value = canvas.toDataURL("image/jpeg", 0.8);
+    });
+
+    personForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("pId").value || `person-${crypto.randomUUID().slice(0, 8)}`;
+      const entry = {
+        id,
+        name: document.getElementById("pName").value.trim(),
+        line: document.getElementById("pLine").value,
+        era: document.getElementById("pEra").value.trim(),
+        dates: document.getElementById("pDates").value.trim(),
+        badge: document.getElementById("pBadge").value.trim(),
+        photo: document.getElementById("pPhoto").value.trim(),
+        notes: document.getElementById("pNotes").value.trim()
+      };
+      const idx = state.people.findIndex(x => x.id === id);
+      if (idx >= 0) state.people[idx] = entry;
+      else state.people.push(entry);
+      savePeople();
+      render();
+      personDialog.close();
+    });
+
+    document.getElementById("deletePersonBtn").addEventListener("click", () => {
+      const id = document.getElementById("pId").value;
+      state.people = state.people.filter(x => x.id !== id);
+      savePeople();
+      render();
+      personDialog.close();
+    });
+
+    document.getElementById("closePersonDialog").onclick = () => personDialog.close();
+    document.getElementById("cancelPersonBtn").onclick = () => personDialog.close();
+    document.getElementById("addPersonBtn").onclick = () => openPersonModal("");
+
+    document.querySelectorAll("[data-filter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-filter]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.filter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      render();
+    });
+
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state.people, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = Object.assign(document.createElement("a"), { href: url, download: "fanta-rutledge-archive.json" });
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("importInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const data = JSON.parse(await file.text());
+      if (Array.isArray(data)) {
+        state.people = data;
+        savePeople();
+        render();
+      }
+    });
+
+    const infoDialog = document.getElementById("infoDialog");
+    document.getElementById("closeInfoDialog").onclick = () => infoDialog.close();
+
+    document.getElementById("shareBtn").addEventListener("click", () => {
+      const isLocal = ["file:", "blob:"].includes(location.protocol) || location.hostname === "";
+      document.getElementById("infoTitle").textContent = "Sharing &amp; Permissions";
+      document.getElementById("infoBody").innerHTML = isLocal
+        ? `<p><strong>Local / sandboxed URL detected:</strong> This link cannot be opened by relatives. Upload this file as <code>index.html</code> to GitHub Pages, Netlify, or Vercel to get a real <code>https://</code> link.</p>`
+        : `<p>Current URL: <code>${escapeHtml(location.href)}</code></p><p>Static hosting shows this page, but live multi-user edits require connecting a shared database in <strong>Sync Config</strong> (or exchanging JSON snapshots).</p>`;
+      infoDialog.showModal();
+    });
+
+    document.getElementById("syncBtn").addEventListener("click", () => {
+      const savedCfg = localStorage.getItem(SYNC_KEY) || "";
+      document.getElementById("infoTitle").textContent = "Firebase Sync Configuration";
+      document.getElementById("infoBody").innerHTML = `
+        <p>Paste a Firebase web config JSON (<code>apiKey</code>, <code>projectId</code>, <code>storageBucket</code>) to store your own live room config locally. Until wired to Firestore/Storage SDK calls, edits stay in local storage and JSON backups.</p>
+        <textarea id="cfgArea" rows="5" placeholder='{"projectId":"your-family-tree"}'>${escapeHtml(savedCfg)}</textarea>
+        <div class="row">
+          <button type="button" id="saveCfgBtn" class="primary">Save Config</button>
+        </div>
+      `;
+      infoDialog.showModal();
+      document.getElementById("saveCfgBtn").onclick = () => {
+        const val = document.getElementById("cfgArea").value.trim();
+        localStorage.setItem(SYNC_KEY, val);
+        document.getElementById("modeStatus").textContent = val
+          ? "Mode: Config saved locally (add Firestore listener for live sync)"
+          : "Mode: Local browser storage (connect Firebase in Sync Config for live multi-user sync)";
+        infoDialog.close();
+      };
+    });
+
+    render();
+  </script>
+</body>
+</html>
