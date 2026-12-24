@@ -1,2 +1,2 @@
 # Fanta-Rutledge-Archive
-Interactive Family tree for Fanta and Rutledge family
+Interactive Fanta & Rutledge family tree. To enable invite-only editing, see SETUP.md.
